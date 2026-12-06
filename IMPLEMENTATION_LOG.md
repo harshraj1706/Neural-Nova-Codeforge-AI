@@ -43,3 +43,6 @@ Created branch `antigravity/continuation` from `main` (`0095f91`), keeping `.env
   - Added `GET /api/models?refresh=true`.
 - Updated `frontend/src/workbench.tsx`, `frontend/src/analysis.tsx`, and `frontend/src/main.tsx` with concurrency selection, run resume button for `interrupted`/`failed` runs, and live discovery refresh (`?refresh=true`).
 - Added unit/API tests in `tests/test_adapters.py` and `tests/test_api.py` (`46 passed`), rebuilt Docker (`docker compose -p junctionsight up --build -d`), confirmed data persistence across restart (`33 scenes, 2 datasets, 281 tasks, 6 runs, 78 rows`), and completed paired 4-task live evaluation `run-0561b5c26c1d` (`gemini/gemini-3.1-flash-lite` `1/4`, `0` errors; `groq/qwen/qwen3.8-27b` `1/4`, `0` errors; `comparison.comparable=true`).
+
+## Docker startup permission fix
+Built the image from a clean main checkout with umask 077 and mode-0600 Python files. The runtime stage now grants read access to shipped backend, sample and frontend files and traversal access to their directories. Started the default container command as UID 999 with a fresh database and verified the dashboard, static assets, OpenAPI schema, sample PNG and all 257 tasks. The offline backend suite passed all 46 tests with two dependency deprecation warnings.

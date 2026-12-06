@@ -19,7 +19,8 @@ RUN --mount=type=secret,id=build_ca \
 COPY backend/ backend/
 COPY samples/ samples/
 COPY --from=frontend /build/dist/ frontend/dist/
-RUN useradd --system --user-group junction && mkdir -p /app/data && chown junction:junction /app/data
+RUN useradd --system --user-group junction && mkdir -p /app/data && chown junction:junction /app/data \
+    && chmod -R a+rX /app/backend /app/samples /app/frontend
 USER junction
 EXPOSE 3000
 CMD ["python", "-m", "uvicorn", "backend.app:app", "--host", "0.0.0.0", "--port", "3000"]

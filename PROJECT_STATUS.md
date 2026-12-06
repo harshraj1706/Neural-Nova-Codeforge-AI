@@ -50,3 +50,5 @@ Evaluated on identical tasks (`scene-2028:counting`, `scene-2027:identification`
 - [x] Packaged 30-scene / 257-task reproducible sample bundle (`samples/`)
 - [x] Docker Compose build, healthcheck, persistent SQLite volume, and live paired benchmark (`run-0561b5c26c1d`)
 - [ ] Manual browser walkthrough & 5-minute video recording (`docs/demo-script.md`)
+
+Docker startup was also verified from a restrictive checkout. The non-root process served 30 bundled scenes and 257 tasks on first launch.

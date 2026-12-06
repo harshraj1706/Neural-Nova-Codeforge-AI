@@ -1,0 +1,20 @@
+services:
+  junctionsight:
+    image: junctionsight:local
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      - GEMINI_API_KEY
+      - GROQ_API_KEY
+    volumes:
+      - junction-data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--max-time", "5", "http://127.0.0.1:3000/openapi.json"]
+      interval: 15s
+      timeout: 6s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  junction-data:

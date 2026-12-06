@@ -1,0 +1,1 @@
+Open AGENTS.md, docs/AI_HANDOFF.md, PROJECT_STATUS.md and NEXT_STEPS.md in the current checkout. Inspect the current branch and pending changes, run the documented tests, then resume the first unfinished milestone. Preserve verified provider bindings and push reviewed milestone commits.

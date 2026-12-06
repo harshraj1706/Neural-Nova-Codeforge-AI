@@ -1,0 +1,70 @@
+{
+  "probe": "96 x 96 PNG of a blue square on white; accepts the single color word blue.",
+  "billing": "The API catalogs do not expose account billing tier or free-tier entitlement. Usage is subject to the bound accounts' limits.",
+  "initial_probes": [
+    {
+      "model": "offline/baseline",
+      "provider": "offline",
+      "available": true,
+      "detail": "Simulated blind baseline. Always answers 0."
+    },
+    {
+      "model": "gemini/gemini-2.5-flash-lite",
+      "provider": "gemini",
+      "available": false,
+      "detail": "Gemini is unavailable: upstream returned HTTP 404.",
+      "rate_limits": {}
+    },
+    {
+      "model": "gemini/gemini-3.1-flash-lite",
+      "provider": "gemini",
+      "available": true,
+      "detail": "Verified by a live image-and-text color probe.",
+      "rate_limits": {}
+    },
+    {
+      "model": "groq/qwen/qwen3.8-27b",
+      "provider": "groq",
+      "available": false,
+      "detail": "Groq is unavailable: upstream returned HTTP 429.",
+      "rate_limits": {
+        "request_limit": 1000,
+        "token_limit": 8000
+      }
+    }
+  ],
+  "initial_checked_at": "2026-12-05T21:00:46.374246+00:00",
+  "models": [
+    {
+      "model": "offline/baseline",
+      "provider": "offline",
+      "available": true,
+      "detail": "Simulated blind baseline. Always answers 0."
+    },
+    {
+      "model": "gemini/gemini-2.5-flash-lite",
+      "provider": "gemini",
+      "available": false,
+      "detail": "Gemini is unavailable: upstream returned HTTP 404.",
+      "rate_limits": {}
+    },
+    {
+      "model": "gemini/gemini-3.1-flash-lite",
+      "provider": "gemini",
+      "available": true,
+      "detail": "Verified by a live image-and-text color probe.",
+      "rate_limits": {}
+    },
+    {
+      "model": "groq/qwen/qwen3.8-27b",
+      "provider": "groq",
+      "available": true,
+      "detail": "Verified by a live image-and-text color probe.",
+      "rate_limits": {
+        "request_limit": 1000,
+        "token_limit": 8000
+      }
+    }
+  ],
+  "checked_at": "2026-12-05T21:01:45.215765+00:00"
+}

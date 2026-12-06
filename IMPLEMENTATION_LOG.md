@@ -6,3 +6,21 @@ Inspected Python modules, frontend sources, project documents, package locks, co
 
 ## Sample benchmark
 Ran python -m scripts.sample --db /tmp/junction-campaign-v1 --output samples --live --limit 18. Kept provider errors and matched-task identities. Generated reports and saved 54 attempt records across offline and live runs.
+
+## Antigravity continuation
+Created branch `antigravity/continuation` from `main` (`0095f91`), keeping `.env` ignored and preserving `backend/providers.py` and existing backend modules.
+
+- Completed the frontend workbench:
+  - Added `frontend/src/analysis.tsx` implementing the four remaining dashboard views (`Analytics`, `Comparison`, `Reports`, `Settings`) wired to `/api/runs/{id}`, `/api/runs/{id}/report.{csv,json,md}`, `/api/models`, and `/api/state`.
+  - Added `frontend/src/main.tsx` as the nine-page application entrypoint with active-run polling and user action banners.
+  - Added `frontend/src/styles.css` for the dark research workbench layout and responsive grids.
+  - Extended `Model` in `frontend/src/data.ts` with optional `rate_limits`.
+- Added automated tests:
+  - Added `tests/test_api.py` covering sample database restoration (`samples/`), static UI serving, deterministic dataset creation, `validate_task` revalidation, offline run execution, report exports (`csv`, `json`, `md`), error handling (`404`/`422`), and interrupted-run recovery on restart.
+  - Added `frontend/tests/data.test.ts` testing client filtering, summary statistics, and matched-cohort checks.
+- Verified builds, tests, config, and live provider discovery:
+  - `npm --prefix frontend ci`, `npm --prefix frontend test` (2 passed), and `npm --prefix frontend run build` (`tsc --noEmit && vite build`).
+  - `pytest` (38 passed).
+  - `docker compose config --quiet` passed; live container build/run blocked because the Docker daemon (`dockerDesktopLinuxEngine`) was not running.
+  - Live `adapters.discover()` using `.env` verified `gemini/gemini-3.1-flash-lite` and `groq/qwen/qwen3.8-27b` (`token_limit=8000` TPM), explaining the HTTP 429 burst failures in `run-277757231eec`.
+  - Started `uvicorn` locally on port 3000 (`--env-file .env`); Chrome DevTools E2E could not connect because `DevToolsActivePort` was absent.

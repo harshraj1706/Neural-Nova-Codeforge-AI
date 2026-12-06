@@ -1,0 +1,132 @@
+"""Offline integration tests for FastAPI lifecycle, sample restoration, runs, and exports."""
+import csv
+import io
+import json
+import time
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from backend import adapters
+from backend.app import ROOT, create_app
+from backend.store import Store
+from backend.tasks import validate_task
+
+
+def test_sample_restoration_and_static_ui(tmp_path):
+    app = create_app(directory=tmp_path, samples=ROOT / "samples")
+    with TestClient(app) as client:
+        state = client.get("/api/state").json()
+        assert len(state["scenes"]) == 30
+        assert len(state["datasets"]) == 1
+        assert state["datasets"][0]["id"] == "junction-v1-1706-30"
+        assert len(state["tasks"]) == 257
+        assert len(state["runs"]) == 2
+        assert len(state["rows"]) == 54
+
+        # Verify restored image and report export match saved sample run.
+        png = client.get("/api/scenes/scene-1706/image")
+        assert png.status_code == 200
+        assert png.headers["content-type"] == "image/png"
+        assert png.content[:8] == b"\x89PNG\r\n\x1a\n"
+
+        report = client.get("/api/runs/run-277757231eec/report.json")
+        assert report.status_code == 200
+        exported = report.json()
+        assert len(exported["records"]) == 36
+        assert exported["metrics"]["comparison"]["comparable"] is True
+
+        # Production frontend bundle is served at / when built.
+        if (ROOT / "frontend" / "dist" / "index.html").exists():
+            index = client.get("/")
+            assert index.status_code == 200
+            assert "JunctionSight AI" in index.text
+
+
+def test_dataset_tasks_offline_run_and_reports(tmp_path, monkeypatch):
+    monkeypatch.setattr(adapters, "discover", lambda: [adapters.OFFLINE_ENTRY.copy()])
+    app = create_app(directory=tmp_path, samples=tmp_path / "no-samples")
+    with TestClient(app) as client:
+        # Unknown record returns 404.
+        assert client.get("/api/scenes/missing").status_code == 404
+
+        # Generate deterministic dataset and verify idempotency.
+        first = client.post("/api/datasets", json={"seed": 1042, "count": 3})
+        assert first.status_code == 201
+        ds = first.json()
+        assert ds["id"] == "junction-v1-1042-3"
+        assert ds["scene_ids"] == ["scene-1042", "scene-1043", "scene-1044"]
+        assert client.post("/api/datasets", json={"seed": 1042, "count": 3}).json() == ds
+
+        # Running before task generation returns 422.
+        no_tasks = client.post("/api/runs", json={"dataset_id": ds["id"], "models": ["offline/baseline"], "limit": 5})
+        assert no_tasks.status_code == 422
+
+        # Generate and validate tasks.
+        task_resp = client.post(f"/api/datasets/{ds['id']}/tasks")
+        assert task_resp.status_code == 200
+        count = task_resp.json()["task_count"]
+        assert count >= 18
+
+        # Cross-check stored tasks with validate_task.
+        state = client.get("/api/state").json()
+        store = Store(tmp_path)
+        for task in state["tasks"]:
+            stored_task = store.one("tasks", task["id"])
+            assert task["image_url"] == f"/api/scenes/{task['scene_id']}/image"
+            scene = client.get(f"/api/scenes/{task['scene_id']}").json()
+            png = client.get(f"/api/scenes/{task['scene_id']}/image").content
+            validate_task(stored_task, scene, png)
+
+        # Reject duplicate model or unavailable model.
+        dup = client.post("/api/runs", json={"dataset_id": ds["id"], "models": ["offline/baseline", "offline/baseline"], "limit": 5})
+        assert dup.status_code == 422
+        unavail = client.post("/api/runs", json={"dataset_id": ds["id"], "models": ["gemini/unknown"], "limit": 5})
+        assert unavail.status_code == 422
+
+        # Queue offline run and poll until completed.
+        queued = client.post("/api/runs", json={"dataset_id": ds["id"], "models": ["offline/baseline"], "limit": 9})
+        assert queued.status_code == 202
+        run_id = queued.json()["id"]
+
+        detail = None
+        for _ in range(50):
+            detail = client.get(f"/api/runs/{run_id}").json()
+            if detail["run"]["status"] in ("completed", "failed", "interrupted"):
+                break
+            time.sleep(0.05)
+
+        assert detail is not None
+        assert detail["run"]["status"] == "completed"
+        assert detail["run"]["completed"] == 9
+        assert len(detail["rows"]) == 9
+        assert all(r["mode"] == "offline" for r in detail["rows"])
+
+        # Download CSV, JSON, and Markdown reports.
+        csv_res = client.get(f"/api/runs/{run_id}/report.csv")
+        assert csv_res.status_code == 200
+        rows_csv = list(csv.DictReader(io.StringIO(csv_res.text)))
+        assert len(rows_csv) == 9
+
+        json_res = client.get(f"/api/runs/{run_id}/report.json")
+        assert json_res.status_code == 200
+        assert len(json_res.json()["records"]) == 9
+
+        md_res = client.get(f"/api/runs/{run_id}/report.md")
+        assert md_res.status_code == 200
+        assert run_id in md_res.text
+        assert "offline/baseline" in md_res.text
+
+
+def test_restart_marks_active_runs_interrupted(tmp_path):
+    store = Store(tmp_path)
+    with store.connect() as db:
+        db.execute("INSERT INTO datasets VALUES (?,?)", ("ds-1", json.dumps({"id": "ds-1", "scene_ids": []})))
+        db.execute("INSERT INTO runs VALUES (?,?,?)", (
+            "run-stuck", "ds-1", json.dumps({"id": "run-stuck", "dataset_id": "ds-1", "status": "running"})
+        ))
+    app = create_app(directory=tmp_path, samples=tmp_path / "no-samples")
+    with TestClient(app) as client:
+        runs = client.get("/api/state").json()["runs"]
+        assert runs[0]["id"] == "run-stuck"
+        assert runs[0]["status"] == "interrupted"

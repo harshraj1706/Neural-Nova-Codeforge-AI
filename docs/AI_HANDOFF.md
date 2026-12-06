@@ -7,8 +7,8 @@ Neural Nova is building an Innodata Track 2 prototype to measure how multimodal 
 | Path | Responsibility |
 |---|---|
 | backend/scenes.py and tasks.py | Seeded Pillow rendering, private geometry, evidence validation and objective references |
-| backend/providers.py and adapters.py | Curl transport, discovery, image probes, inference and a simulated baseline |
-| backend/store.py, engine.py and app.py | SQLite, deterministic selection, background evaluations, API and static UI |
+| backend/providers.py and adapters.py | Curl transport, discovery with transient retry, token-aware TPM pacer, bounded 429 backoff, and offline baseline |
+| backend/store.py, engine.py and app.py | SQLite, deterministic selection, sequential/configurable background evaluations, interrupted-run resume, API and static UI |
 | backend/scoring.py and reports.py | Normalization, accuracies, set metrics, comparisons and downloadable findings |
 | frontend/src | TypeScript contracts (`data.ts`), shared UI (`ui.tsx`), 9 dashboard views (`workbench.tsx`, `analysis.tsx`), entrypoint (`main.tsx`), styles (`styles.css`) |
 | frontend/tests and tests | Frontend Node tests (`data.test.ts`), backend unit & FastAPI integration tests (`test_*.py`) |
@@ -18,6 +18,6 @@ Neural Nova is building an Innodata Track 2 prototype to measure how multimodal 
 
 ## Resume
 
-Work continues on branch `antigravity/continuation` (branched from `main` at `0095f91`). Read `PROJECT_STATUS.md` and `NEXT_STEPS.md` for the latest completed milestone and open items. Run the commands in `docs/DEVELOPMENT_GUIDE.md` from the repository root (`python -m pytest -q`, `npm --prefix frontend test`, `npm --prefix frontend run build`). For local live inference with `.env`, pass `--env-file .env` to `uvicorn` or export credentials into the server environment rather than modifying `backend/providers.py`.
+Work is stabilized on branch `antigravity/continuation`. Read `PROJECT_STATUS.md` and `NEXT_STEPS.md` for the latest verification results and remaining manual walkthrough items. Run `python -m pytest -q`, `npm --prefix frontend test`, and `npm --prefix frontend run build` from the repository root, or run via Docker (`docker compose -p junctionsight up --build -d`). For local Uvicorn live inference with `.env`, pass `--env-file .env` rather than modifying `backend/providers.py`.
 
-Maintain seed determinism, versioned packages, per-attempt records and the boundary between private references and model prompts. Preserve the verified curl integration. Gemini receives a direct key as a server-side header; Groq receives a bearer key (or cloud-proxy placeholder) restricted to `api.groq.com`. Model discovery performs a real image probe and can consume quota. Never infer billing tier from a successful call. No key belongs in frontend state, exports, or Git. See `AGENTS.md` and `docs/ANTIGRAVITY_SETUP.md` for checkout and security practices.
+Maintain seed determinism, versioned packages, per-attempt records and the boundary between private references and model prompts. Preserve `backend/providers.py` curl stdin transport and hostname restrictions. Pacing defaults (`JUNCTION_GROQ_TPM=7200`, `JUNCTION_GROQ_INTERVAL_S=12.0`, `JUNCTION_MAX_RETRIES=3`, `JUNCTION_EVAL_CONCURRENCY=1`) keep Groq Qwen Vision within its `8,000` TPM ceiling while recording any remaining provider errors honestly. No key belongs in frontend state, exports, or Git.

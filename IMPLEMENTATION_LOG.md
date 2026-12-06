@@ -31,3 +31,15 @@ Created branch `antigravity/continuation` from `main` (`0095f91`), keeping `.env
 - Confirmed `healthy` status via `/openapi.json` healthcheck and verified built frontend assets (`GET /`, JS/CSS bundles) served by FastAPI.
 - Executed E2E workflow against the container: sample restoration (`30 scenes, 257 tasks`), dataset creation (`junction-v1-2026-3`), task validation (`24 tasks` across all 9 categories), offline evaluation (`run-54eda6fa4b16`), CSV/JSON/MD exports, live 3-task Groq check (`run-6a958bd857e7`: 1 miss, 2 HTTP 429), and SQLite persistence across `docker compose -p junctionsight restart` (`33 scenes, 2 datasets, 281 tasks, 4 runs, 66 rows` in `junctionsight_junction-data`).
 - Chrome DevTools remained unavailable (`DevToolsActivePort` missing), so live browser DOM interaction still awaits manual browser check or enabled remote debugging.
+
+## Stabilization and paired Docker evaluation
+- Diagnosed Docker Gemini discovery failure: inside the container, `gemini-2.5-flash-lite` and `gemini-2.5-flash` return `HTTP 404` from `generateContent`, while `gemini-3.1-flash-lite` and `gemini-3.5-flash-lite` return `HTTP 200` on image probes (`~2.1s`). The initial failure occurred when a single transient `connection failed` on catalog fetch was cached for 15 minutes.
+- Updated `backend/adapters.py`:
+  - Added `TokenPacer` (60s sliding-window TPM tracker + minimum per-provider spacing, dynamically tightened from `x-ratelimit-limit-tokens` headers).
+  - Added bounded exponential backoff with jitter (`_call_paced_with_retry`, max 3 retries by default) for transient `HTTP 429`, `502/503/504`, and connection errors; immediate failure on `401/403/404` or malformed responses.
+  - Added `discover(force=False)` with 60s failure TTL and 1 transient catalog retry, expanding Gemini candidate probing to `candidates[:4]`.
+- Updated `backend/engine.py` and `backend/app.py`:
+  - Preserved sequential execution by default (`concurrency=1`), added configurable `concurrency` (`1..4`), and added `prepare_resume` + `POST /api/runs/{run_id}/resume` skipping already-recorded `(task_id, model)` rows.
+  - Added `GET /api/models?refresh=true`.
+- Updated `frontend/src/workbench.tsx`, `frontend/src/analysis.tsx`, and `frontend/src/main.tsx` with concurrency selection, run resume button for `interrupted`/`failed` runs, and live discovery refresh (`?refresh=true`).
+- Added unit/API tests in `tests/test_adapters.py` and `tests/test_api.py` (`46 passed`), rebuilt Docker (`docker compose -p junctionsight up --build -d`), confirmed data persistence across restart (`33 scenes, 2 datasets, 281 tasks, 6 runs, 78 rows`), and completed paired 4-task live evaluation `run-0561b5c26c1d` (`gemini/gemini-3.1-flash-lite` `1/4`, `0` errors; `groq/qwen/qwen3.8-27b` `1/4`, `0` errors; `comparison.comparable=true`).

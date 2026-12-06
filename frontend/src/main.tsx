@@ -38,8 +38,8 @@ function App() {
     return next;
   }, []);
 
-  const loadModels = useCallback(async () => {
-    const res = await api<{models: Model[]}>('/api/models');
+  const loadModels = useCallback(async (force = false) => {
+    const res = await api<{models: Model[]}>(force ? '/api/models?refresh=true' : '/api/models');
     setModels(res.models);
   }, []);
 

@@ -1,4 +1,4 @@
 # Next steps
-1. Open `http://127.0.0.1:3000` in Google Chrome (or enable `chrome://inspect/#remote-debugging` for automated Chrome DevTools) to visually click through all nine views (`Overview`, `Dataset Generator`, `Task Factory`, `Task Explorer`, `Model Evaluation`, `Analytics`, `Model Comparison`, `Reports`, `Settings`) against the running Docker container.
-2. Optionally inspect outbound Gemini connectivity from inside Docker if live Gemini inference in the container is needed (`groq/qwen/qwen3.8-27b` already succeeds inside Docker within its 8,000 TPM limit).
-3. Record the five-minute submission walkthrough following `docs/demo-script.md` and capture screenshots/metrics for `docs/submission.md`.
+1. Open `http://127.0.0.1:3000/` in Google Chrome (the Docker container `junctionsight-junctionsight-1` is running and healthy) to perform a quick visual check across all nine views (`Overview`, `Dataset Generator`, `Task Factory`, `Task Explorer`, `Model Evaluation`, `Analytics`, `Model Comparison`, `Reports`, `Settings`).
+2. Record the five-minute submission walkthrough following `docs/demo-script.md`, highlighting paired run `run-0561b5c26c1d` or `run-277757231eec` and `samples/` tasks.
+3. Capture UI screenshots and populate `docs/submission.md` slides for final hackathon submission, then open a PR or fast-forward merge `antigravity/continuation` into `main` when ready.

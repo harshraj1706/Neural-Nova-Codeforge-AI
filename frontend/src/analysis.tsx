@@ -20,7 +20,7 @@ type ViewProps = {
   models: Model[];
   run: string;
   openRun: (r: Run) => void;
-  refreshModels?: () => Promise<void>;
+  refreshModels?: (force?: boolean) => Promise<void>;
 };
 
 type RunSummary = {
@@ -414,7 +414,7 @@ export function Comparison({data, run, go}: ViewProps) {
   );
 }
 
-export function Reports({data, run, openRun}: ViewProps) {
+export function Reports({data, run, openRun, act, busy}: ViewProps) {
   const [selectedId, setSelectedId] = useState(run || data.runs[0]?.id || '');
   useEffect(() => {
     if (run) setSelectedId(run);
@@ -480,6 +480,21 @@ export function Reports({data, run, openRun}: ViewProps) {
                 <a className="btn" href={`/api/runs/${encodeURIComponent(activeRun.id)}/report.md`} download={`${activeRun.id}.md`}>
                   <Download size={15} /> Markdown
                 </a>
+                {(activeRun.status === 'interrupted' || activeRun.status === 'failed') && (
+                  <Button
+                    primary
+                    disabled={!!busy}
+                    onClick={() =>
+                      void act(
+                        'resume',
+                        () => api(`/api/runs/${encodeURIComponent(activeRun.id)}/resume`, {}),
+                        `Resumed ${activeRun.id}. Remaining tasks queued.`,
+                      )
+                    }
+                  >
+                    <RefreshCw size={14} /> {busy === 'resume' ? 'Resuming…' : 'Resume run'}
+                  </Button>
+                )}
               </div>
               {err && <p className="error-text">{err}</p>}
               {loading && <p className="hint">Loading run summary…</p>}
@@ -518,7 +533,7 @@ export function Settings({data, models, busy, refreshModels}: ViewProps) {
     if (!refreshModels) return;
     setProbing(true);
     try {
-      await refreshModels();
+      await refreshModels(true);
     } finally {
       setProbing(false);
     }

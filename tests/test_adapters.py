@@ -100,3 +100,112 @@ def test_offline_discovery_missing_credentials_and_cached_results(monkeypatch):
 def test_actual_color_answer_required_for_discovery(monkeypatch):
     monkeypatch.setitem(adapters._ADAPTERS, "groq", (lambda: ["text-pretender"], lambda *a: ("red", 12)))
     assert adapters._discover_provider("groq")[0]["available"] is False
+
+
+def test_retry_429_with_bounded_backoff_recovers(monkeypatch):
+    sleeps = []
+    monkeypatch.setattr(adapters.time, "sleep", lambda s: sleeps.append(s))
+    monkeypatch.setattr(adapters, "discover", lambda force=False: [dict(model="groq/vision", available=True)])
+    monkeypatch.setattr(adapters.PACER, "wait_for_slot", lambda *a: None)
+    calls = {"n": 0}
+
+    def flaky(*args, **kwargs):
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise providers.ProviderUnavailable("Groq is unavailable: upstream returned HTTP 429.")
+        return "3", 1200
+
+    monkeypatch.setattr(adapters, "_call", flaky)
+    assert adapters.infer("groq/vision", b"png", "count") == ("3", 1200)
+    assert calls["n"] == 3
+    assert len(sleeps) == 2
+    assert sleeps[1] > sleeps[0]
+
+
+def test_retry_429_stops_at_max_retries(monkeypatch):
+    monkeypatch.setattr(adapters.time, "sleep", lambda s: None)
+    monkeypatch.setattr(adapters, "discover", lambda force=False: [dict(model="groq/vision", available=True)])
+    monkeypatch.setattr(adapters.PACER, "wait_for_slot", lambda *a: None)
+    monkeypatch.setenv("JUNCTION_MAX_RETRIES", "2")
+    calls = {"n": 0}
+
+    def always_429(*args, **kwargs):
+        calls["n"] += 1
+        raise providers.ProviderUnavailable("Groq is unavailable: upstream returned HTTP 429.")
+
+    monkeypatch.setattr(adapters, "_call", always_429)
+    with pytest.raises(providers.ProviderUnavailable, match="after 2 retries"):
+        adapters.infer("groq/vision", b"png", "count")
+    assert calls["n"] == 3
+
+
+def test_non_retryable_404_not_retried(monkeypatch):
+    sleeps = []
+    monkeypatch.setattr(adapters.time, "sleep", lambda s: sleeps.append(s))
+    monkeypatch.setattr(adapters, "discover", lambda force=False: [dict(model="gemini/m", available=True)])
+    monkeypatch.setattr(adapters.PACER, "wait_for_slot", lambda *a: None)
+    calls = {"n": 0}
+
+    def not_found(*args, **kwargs):
+        calls["n"] += 1
+        raise providers.ProviderUnavailable("Gemini is unavailable: upstream returned HTTP 404.")
+
+    monkeypatch.setattr(adapters, "_call", not_found)
+    with pytest.raises(providers.ProviderUnavailable, match="HTTP 404"):
+        adapters.infer("gemini/m", b"png", "count")
+    assert calls["n"] == 1
+    assert sleeps == []
+
+
+def test_token_pacer_enforces_tpm_and_interval(monkeypatch):
+    clock = {"now": 100.0}
+    sleeps = []
+    monkeypatch.setattr(adapters.time, "monotonic", lambda: clock["now"])
+
+    def fake_sleep(sec):
+        sleeps.append(sec)
+        clock["now"] += sec
+
+    monkeypatch.setattr(adapters.time, "sleep", fake_sleep)
+    monkeypatch.setenv("JUNCTION_GROQ_TPM", "3000")
+    monkeypatch.setenv("JUNCTION_GROQ_INTERVAL_S", "5")
+    pacer = adapters.TokenPacer()
+    pacer.wait_for_slot("groq", 2000)
+    assert sleeps == []
+    pacer.wait_for_slot("groq", 2000)
+    # Must wait at least min_interval (5s), and because 2000+2000 > 3000 TPM it waits for the 60s window.
+    assert any(s >= 50.0 for s in sleeps)
+
+
+def test_discover_force_refresh(monkeypatch):
+    monkeypatch.setattr(adapters, "_deadline", 0)
+    monkeypatch.setattr(adapters, "_cached", [])
+    calls = {"n": 0}
+
+    def fake_probe(provider):
+        calls["n"] += 1
+        return [dict(model=f"{provider}/m", provider=provider, available=True, detail="ok")]
+
+    monkeypatch.setattr(adapters, "_discover_provider", fake_probe)
+    adapters.discover()
+    adapters.discover()
+    assert calls["n"] == 2
+    adapters.discover(force=True)
+    assert calls["n"] == 4
+
+
+def test_discover_retries_transient_catalog_connection_failure(monkeypatch):
+    monkeypatch.setattr(adapters.time, "sleep", lambda s: None)
+    calls = {"n": 0}
+
+    def flaky_catalog():
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise providers.ProviderUnavailable("Gemini is unavailable: connection failed.")
+        return ["vision-m"]
+
+    monkeypatch.setitem(adapters._ADAPTERS, "gemini", (flaky_catalog, lambda *a: ("blue", 10)))
+    res = adapters._discover_provider("gemini")
+    assert calls["n"] == 2
+    assert res[0]["available"] is True
+    assert res[0]["model"] == "gemini/vision-m"

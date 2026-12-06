@@ -169,3 +169,68 @@ def test_samples_bundle_is_fully_reproducible_and_valid():
     assert live_metrics["comparison"]["comparable"] is True
     assert live_metrics["by_model"]["gemini/gemini-3.1-flash-lite"]["correct"] == 12
     assert live_metrics["by_model"]["groq/qwen/qwen3.8-27b"]["correct"] == 1
+
+
+def test_resume_interrupted_run_and_parallel_concurrency(tmp_path, monkeypatch):
+    monkeypatch.setattr(adapters, "discover", lambda force=False: [adapters.OFFLINE_ENTRY.copy()])
+    app = create_app(directory=tmp_path, samples=tmp_path / "no-samples")
+    with TestClient(app) as client:
+        ds = client.post("/api/datasets", json={"seed": 3001, "count": 2}).json()
+        client.post(f"/api/datasets/{ds['id']}/tasks")
+        tasks = client.get("/api/state").json()["tasks"][:5]
+        task_ids = [t["id"] for t in tasks]
+
+    # Seed an interrupted run with 2 already-completed results.
+    store = Store(tmp_path)
+    run_doc = {
+        "id": "run-partial", "dataset_id": ds["id"], "models": ["offline/baseline"],
+        "mode": "offline", "task_ids": task_ids, "task_set": "test",
+        "dataset_version": "1.0", "dataset_seed": 3001, "created_at": "2026-12-06T00:00:00Z",
+        "status": "running", "completed": 2, "total": 5, "concurrency": 1,
+    }
+    with store.connect() as db:
+        db.execute("INSERT INTO runs VALUES (?,?,?)", ("run-partial", ds["id"], json.dumps(run_doc)))
+        for t in tasks[:2]:
+            row = {
+                "scene_id": t["scene_id"], "instruction": t["instruction"], "expected": t["expected"],
+                "category": t["category"], "difficulty": t["difficulty"], "format": t["format"],
+                "model": "offline/baseline", "task_id": t["id"], "prediction": "SENTINEL_EXISTING",
+                "correct": False, "latency_ms": 1.0, "tokens": None, "error": None,
+                "timestamp": "2026-12-06T00:00:00Z", "run_id": "run-partial", "mode": "offline",
+            }
+            db.execute("INSERT INTO results VALUES (?,?,?,?)", ("run-partial", t["id"], "offline/baseline", json.dumps(row)))
+
+    app2 = create_app(directory=tmp_path, samples=tmp_path / "no-samples")
+    with TestClient(app2) as client:
+        # Restart marks active run interrupted.
+        assert client.get("/api/runs/run-partial").json()["run"]["status"] == "interrupted"
+
+        resumed = client.post("/api/runs/run-partial/resume")
+        assert resumed.status_code == 202
+        for _ in range(50):
+            detail = client.get("/api/runs/run-partial").json()
+            if detail["run"]["status"] == "completed":
+                break
+            time.sleep(0.05)
+
+        assert detail["run"]["status"] == "completed"
+        assert detail["run"]["completed"] == 5
+        by_tid = {r["task_id"]: r for r in detail["rows"]}
+        assert len(by_tid) == 5
+        # Existing rows were preserved without re-running.
+        assert by_tid[tasks[0]["id"]]["prediction"] == "SENTINEL_EXISTING"
+        assert by_tid[tasks[1]["id"]]["prediction"] == "SENTINEL_EXISTING"
+        assert by_tid[tasks[2]["id"]]["prediction"] == "0"
+
+        # Verify configurable concurrency (concurrency=2) completes cleanly.
+        par = client.post("/api/runs", json={"dataset_id": ds["id"], "models": ["offline/baseline"], "limit": 6, "concurrency": 2})
+        assert par.status_code == 202
+        par_id = par.json()["id"]
+        for _ in range(50):
+            par_detail = client.get(f"/api/runs/{par_id}").json()
+            if par_detail["run"]["status"] == "completed":
+                break
+            time.sleep(0.05)
+        assert par_detail["run"]["status"] == "completed"
+        assert par_detail["run"]["concurrency"] == 2
+        assert len(par_detail["rows"]) == 6

@@ -348,7 +348,7 @@ export function Comparison({data, run, go}: ViewProps) {
             ))}
           </div>
 
-          {cohort.length > 0 ? (
+          {isComparable ? (
             <>
               <div className="overview-grid">
                 <Panel title="Matched accuracy by model" icon={BarChart3}>

@@ -4,7 +4,7 @@ The backend implements deterministic traffic scenes, validated tasks, live adapt
 
 ## Verification summary
 
-- **Backend tests (`pytest`)**: 38 passed across `tests/test_scenes.py`, `tests/test_tasks.py`, `tests/test_scoring.py`, `tests/test_adapters.py`, and `tests/test_api.py` (covering sample restoration into fresh SQLite, dataset/task generation, `validate_task` revalidation, offline run polling, CSV/JSON/Markdown report downloads, and interrupted-run recovery on restart).
+- **Backend tests (`pytest`)**: 39 passed across `tests/test_scenes.py`, `tests/test_tasks.py`, `tests/test_scoring.py`, `tests/test_adapters.py`, and `tests/test_api.py` (covering sample restoration into fresh SQLite, dataset/task generation, `validate_task` revalidation, pixel-identical and task-identical reproducibility across all 30 scenes and 257 tasks in `samples/`, offline run polling, CSV/JSON/Markdown report downloads, and interrupted-run recovery on restart).
 - **Frontend unit tests (`npm --prefix frontend test`)**: 2 passed in `frontend/tests/data.test.ts`.
 - **Frontend production build (`npm --prefix frontend run build`)**: `tsc --noEmit && vite build` passed, emitting `frontend/dist/`.
 - **Docker Compose validation (`docker compose config --quiet`)**: Passed (Docker CLI 29.7.2, Compose v5.4.0). Live container build and `docker compose up` were not executed because the Docker Linux engine daemon (`dockerDesktopLinuxEngine`) was not running on this host.

@@ -3,14 +3,18 @@ import csv
 import io
 import json
 import time
+from io import BytesIO
 from pathlib import Path
 
+from PIL import Image, ImageChops
 from fastapi.testclient import TestClient
 
 from backend import adapters
 from backend.app import ROOT, create_app
+from backend.scenes import make_scene, render_scene, validate_scene
+from backend.scoring import summarize
 from backend.store import Store
-from backend.tasks import validate_task
+from backend.tasks import make_tasks, validate_task
 
 
 def test_sample_restoration_and_static_ui(tmp_path):
@@ -130,3 +134,38 @@ def test_restart_marks_active_runs_interrupted(tmp_path):
         runs = client.get("/api/state").json()["runs"]
         assert runs[0]["id"] == "run-stuck"
         assert runs[0]["status"] == "interrupted"
+
+
+def test_samples_bundle_is_fully_reproducible_and_valid():
+    samples_dir = ROOT / "samples"
+    manifest = json.loads((samples_dir / "manifest.json").read_text())
+    dataset = manifest["dataset"]
+    assert dataset["seed"] == 1706
+    assert dataset["count"] == 30
+    assert len(dataset["scene_ids"]) == 30
+
+    reproduced_tasks = {}
+    for offset, sid in enumerate(dataset["scene_ids"]):
+        seed = 1706 + offset
+        saved_scene = json.loads((samples_dir / "scenes" / f"{sid}.json").read_text())
+        saved_png = (samples_dir / "images" / f"{sid}.png").read_bytes()
+        validate_scene(saved_scene)
+        assert saved_scene == make_scene(seed)
+        with Image.open(BytesIO(saved_png)) as actual, Image.open(BytesIO(render_scene(saved_scene))) as expected:
+            assert ImageChops.difference(actual.convert("RGB"), expected.convert("RGB")).getbbox() is None
+        for t in make_tasks(saved_scene, saved_png):
+            reproduced_tasks[t["id"]] = t
+
+    saved_tasks = json.loads((samples_dir / "tasks.json").read_text())
+    assert len(saved_tasks) == 257
+    for task in saved_tasks:
+        assert task == reproduced_tasks[task["id"]]
+
+    # Verify saved run metrics match summarize() on the stored records.
+    offline_rows = json.loads((samples_dir / "runs" / "run-e8b0b06d2dd3.json").read_text())
+    live_rows = json.loads((samples_dir / "runs" / "run-277757231eec.json").read_text())
+    assert summarize(offline_rows)["correct"] == 2
+    live_metrics = summarize(live_rows)
+    assert live_metrics["comparison"]["comparable"] is True
+    assert live_metrics["by_model"]["gemini/gemini-3.1-flash-lite"]["correct"] == 12
+    assert live_metrics["by_model"]["groq/qwen/qwen3.8-27b"]["correct"] == 1

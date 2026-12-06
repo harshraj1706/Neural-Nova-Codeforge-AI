@@ -16,11 +16,11 @@ Created branch `antigravity/continuation` from `main` (`0095f91`), keeping `.env
   - Added `frontend/src/styles.css` for the dark research workbench layout and responsive grids.
   - Extended `Model` in `frontend/src/data.ts` with optional `rate_limits`.
 - Added automated tests:
-  - Added `tests/test_api.py` covering sample database restoration (`samples/`), static UI serving, deterministic dataset creation, `validate_task` revalidation, offline run execution, report exports (`csv`, `json`, `md`), error handling (`404`/`422`), and interrupted-run recovery on restart.
+  - Added `tests/test_api.py` covering sample database restoration (`samples/`), static UI serving, deterministic dataset creation, `validate_task` revalidation, full pixel- and task-level reproducibility of all 30 packaged scenes and 257 tasks, offline run execution, report exports (`csv`, `json`, `md`), error handling (`404`/`422`), and interrupted-run recovery on restart.
   - Added `frontend/tests/data.test.ts` testing client filtering, summary statistics, and matched-cohort checks.
 - Verified builds, tests, config, and live provider discovery:
   - `npm --prefix frontend ci`, `npm --prefix frontend test` (2 passed), and `npm --prefix frontend run build` (`tsc --noEmit && vite build`).
-  - `pytest` (38 passed).
+  - `pytest` (39 passed).
   - `docker compose config --quiet` passed; live container build/run blocked because the Docker daemon (`dockerDesktopLinuxEngine`) was not running.
   - Live `adapters.discover()` using `.env` verified `gemini/gemini-3.1-flash-lite` and `groq/qwen/qwen3.8-27b` (`token_limit=8000` TPM), explaining the HTTP 429 burst failures in `run-277757231eec`.
   - Started `uvicorn` locally on port 3000 (`--env-file .env`); Chrome DevTools E2E could not connect because `DevToolsActivePort` was absent.

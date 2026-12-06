@@ -1,7 +1,4 @@
 # Next steps
-1. Complete frontend/src/main.tsx and styles, wire the nine views to the API and run npm --prefix frontend run build.
-2. Test FastAPI dataset creation, task validation, offline evaluation, report downloads and database restoration.
-3. Generate the submission samples with python -m scripts.sample --db /tmp/junction-submission --output samples --live. Check matched task IDs, errors and category findings.
-4. Verify the UI and Docker Compose startup, update status and evidence, and record the walkthrough using docs/demo-script.md.
-
-The sample campaign above is complete. Reuse samples/ for integration testing. Validate UI, database restoration and Docker against these recorded results.
+1. Open `http://127.0.0.1:3000/` in Google Chrome (the Docker container `junctionsight-junctionsight-1` is running and healthy) to perform a quick visual check across all nine views (`Overview`, `Dataset Generator`, `Task Factory`, `Task Explorer`, `Model Evaluation`, `Analytics`, `Model Comparison`, `Reports`, `Settings`).
+2. Record the five-minute submission walkthrough following `docs/demo-script.md`, highlighting paired run `run-0561b5c26c1d` or `run-277757231eec` and `samples/` tasks.
+3. Capture UI screenshots and populate `docs/submission.md` slides for final hackathon submission, then open a PR or fast-forward merge `antigravity/continuation` into `main` when ready.

@@ -24,3 +24,10 @@ Created branch `antigravity/continuation` from `main` (`0095f91`), keeping `.env
   - `docker compose config --quiet` passed; live container build/run blocked because the Docker daemon (`dockerDesktopLinuxEngine`) was not running.
   - Live `adapters.discover()` using `.env` verified `gemini/gemini-3.1-flash-lite` and `groq/qwen/qwen3.8-27b` (`token_limit=8000` TPM), explaining the HTTP 429 burst failures in `run-277757231eec`.
   - Started `uvicorn` locally on port 3000 (`--env-file .env`); Chrome DevTools E2E could not connect because `DevToolsActivePort` was absent.
+
+## Docker Compose runtime verification
+- Verified Docker Desktop (`desktop-linux` context, Engine `29.10.1`, Compose `v5.8.1`).
+- Built `junctionsight:local` and started `junctionsight-junctionsight-1` via `docker compose -p junctionsight up --build -d` on `127.0.0.1:3000`.
+- Confirmed `healthy` status via `/openapi.json` healthcheck and verified built frontend assets (`GET /`, JS/CSS bundles) served by FastAPI.
+- Executed E2E workflow against the container: sample restoration (`30 scenes, 257 tasks`), dataset creation (`junction-v1-2026-3`), task validation (`24 tasks` across all 9 categories), offline evaluation (`run-54eda6fa4b16`), CSV/JSON/MD exports, live 3-task Groq check (`run-6a958bd857e7`: 1 miss, 2 HTTP 429), and SQLite persistence across `docker compose -p junctionsight restart` (`33 scenes, 2 datasets, 281 tasks, 4 runs, 66 rows` in `junctionsight_junction-data`).
+- Chrome DevTools remained unavailable (`DevToolsActivePort` missing), so live browser DOM interaction still awaits manual browser check or enabled remote debugging.

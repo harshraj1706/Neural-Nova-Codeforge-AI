@@ -31,21 +31,26 @@ def main():
     for sid in dataset["scene_ids"]:
         save(output/"scenes"/f"{sid}.json",store.one("scenes",sid))
         (output/"images"/f"{sid}.png").write_bytes(store.png(sid))
-    models = [adapters.OFFLINE]
+    model_groups = [[adapters.OFFLINE]]
     if args.live:
-        models.extend(m["model"] for m in adapters.discover() if m["available"] and m["provider"] != "offline")
-    run = prepare_run(store,dataset["id"],models,args.limit)
-    execute_run(store,run["id"])
-    run = store.one("runs",run["id"])
-    rows = store.results(run["id"])
-    save(output/"runs"/f"{run['id']}.json",rows)
-    for fmt in ("md","csv"):
-        (output/"runs"/f"{run['id']}.{fmt}").write_text(render_report(run,rows,fmt))
-    save(output/"manifest.json",{"dataset":dataset,"runs":[run]})
-    print(f"{dataset['count']} scenes, {len(tasks)} validated tasks, {len(rows)} recorded attempts.")
-    for model in models:
-        selected = [r for r in rows if r["model"]==model]
-        print(model, sum(r["correct"] for r in selected), "correct;",sum(bool(r["error"]) for r in selected),"errors")
+        live = [m["model"] for m in adapters.discover() if m["available"] and m["provider"] != "offline"]
+        if live:
+            model_groups.append(live)
+    completed = []
+    for models in model_groups:
+        run = prepare_run(store,dataset["id"],models,args.limit)
+        execute_run(store,run["id"])
+        run = store.one("runs",run["id"])
+        rows = store.results(run["id"])
+        save(output/"runs"/f"{run['id']}.json",rows)
+        for fmt in ("md","csv"):
+            (output/"runs"/f"{run['id']}.{fmt}").write_text(render_report(run,rows,fmt))
+        completed.append(run)
+        save(output/"manifest.json",{"dataset":dataset,"runs":completed})
+        print(f"{dataset['count']} scenes, {len(tasks)} validated tasks, {len(rows)} recorded attempts.")
+        for model in models:
+            selected = [r for r in rows if r["model"]==model]
+            print(model, sum(r["correct"] for r in selected), "correct;",sum(bool(r["error"]) for r in selected),"errors")
 
 
 if __name__ == "__main__":

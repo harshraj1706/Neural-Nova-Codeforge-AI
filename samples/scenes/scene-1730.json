@@ -1,0 +1,183 @@
+{
+  "version": "traffic-1.0",
+  "id": "scene-1730",
+  "seed": 1730,
+  "layout": "four-way",
+  "size": [
+    768,
+    768
+  ],
+  "lanes_per_approach": 1,
+  "approaches": {
+    "north": {
+      "signal": {
+        "id": "north-signal",
+        "state": "red",
+        "bbox": [
+          316,
+          282,
+          336,
+          331
+        ]
+      },
+      "lanes": [
+        {
+          "id": "north-1",
+          "index": 1,
+          "bbox": [
+            345,
+            1,
+            381,
+            308
+          ],
+          "vehicles": [],
+          "obstruction": null
+        }
+      ]
+    },
+    "east": {
+      "signal": {
+        "id": "east-signal",
+        "state": "red",
+        "bbox": [
+          436,
+          316,
+          485,
+          336
+        ]
+      },
+      "lanes": [
+        {
+          "id": "east-1",
+          "index": 1,
+          "bbox": [
+            459,
+            345,
+            766,
+            381
+          ],
+          "vehicles": [
+            {
+              "id": "east-1-v1",
+              "type": "emergency vehicle",
+              "heading": "west",
+              "bbox": [
+                461,
+                351,
+                504,
+                374
+              ],
+              "color": "#e8e9df"
+            }
+          ],
+          "obstruction": null
+        }
+      ]
+    },
+    "south": {
+      "signal": {
+        "id": "south-signal",
+        "state": "red",
+        "bbox": [
+          431,
+          436,
+          451,
+          485
+        ]
+      },
+      "lanes": [
+        {
+          "id": "south-1",
+          "index": 1,
+          "bbox": [
+            386,
+            459,
+            422,
+            766
+          ],
+          "vehicles": [],
+          "obstruction": {
+            "id": "south-1-barrier",
+            "bbox": [
+              388,
+              461,
+              420,
+              471
+            ]
+          }
+        }
+      ]
+    },
+    "west": {
+      "signal": {
+        "id": "west-signal",
+        "state": "red",
+        "bbox": [
+          282,
+          431,
+          331,
+          451
+        ]
+      },
+      "lanes": [
+        {
+          "id": "west-1",
+          "index": 1,
+          "bbox": [
+            1,
+            386,
+            308,
+            422
+          ],
+          "vehicles": [
+            {
+              "id": "west-1-v1",
+              "type": "car",
+              "heading": "east",
+              "bbox": [
+                249,
+                396,
+                287,
+                417
+              ],
+              "color": "#dc6659"
+            },
+            {
+              "id": "west-1-v2",
+              "type": "bus",
+              "heading": "east",
+              "bbox": [
+                179,
+                394,
+                235,
+                419
+              ],
+              "color": "#e7b356"
+            },
+            {
+              "id": "west-1-v3",
+              "type": "emergency vehicle",
+              "heading": "east",
+              "bbox": [
+                123,
+                391,
+                166,
+                414
+              ],
+              "color": "#e8e9df"
+            }
+          ],
+          "obstruction": {
+            "id": "west-1-barrier",
+            "bbox": [
+              296,
+              388,
+              306,
+              420
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

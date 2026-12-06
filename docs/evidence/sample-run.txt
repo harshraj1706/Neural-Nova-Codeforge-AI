@@ -1,0 +1,5 @@
+30 scenes, 257 validated tasks, 18 recorded attempts.
+offline/baseline 2 correct; 0 errors
+30 scenes, 257 validated tasks, 36 recorded attempts.
+gemini/gemini-3.1-flash-lite 12 correct; 1 errors
+groq/qwen/qwen3.8-27b 1 correct; 16 errors

@@ -1,0 +1,150 @@
+{
+  "version": "traffic-1.0",
+  "id": "scene-1717",
+  "seed": 1717,
+  "layout": "three-way",
+  "size": [
+    768,
+    768
+  ],
+  "lanes_per_approach": 1,
+  "approaches": {
+    "north": {
+      "signal": {
+        "id": "north-signal",
+        "state": "green",
+        "bbox": [
+          316,
+          282,
+          336,
+          331
+        ]
+      },
+      "lanes": [
+        {
+          "id": "north-1",
+          "index": 1,
+          "bbox": [
+            345,
+            1,
+            381,
+            308
+          ],
+          "vehicles": [
+            {
+              "id": "north-1-v1",
+              "type": "bus",
+              "heading": "south",
+              "bbox": [
+                352,
+                246,
+                377,
+                302
+              ],
+              "color": "#e7b356"
+            }
+          ],
+          "obstruction": null
+        }
+      ]
+    },
+    "south": {
+      "signal": {
+        "id": "south-signal",
+        "state": "green",
+        "bbox": [
+          431,
+          436,
+          451,
+          485
+        ]
+      },
+      "lanes": [
+        {
+          "id": "south-1",
+          "index": 1,
+          "bbox": [
+            386,
+            459,
+            422,
+            766
+          ],
+          "vehicles": [
+            {
+              "id": "south-1-v1",
+              "type": "car",
+              "heading": "north",
+              "bbox": [
+                394,
+                467,
+                415,
+                505
+              ],
+              "color": "#e9cf91"
+            },
+            {
+              "id": "south-1-v2",
+              "type": "car",
+              "heading": "north",
+              "bbox": [
+                393,
+                519,
+                414,
+                557
+              ],
+              "color": "#e9cf91"
+            }
+          ],
+          "obstruction": null
+        }
+      ]
+    },
+    "west": {
+      "signal": {
+        "id": "west-signal",
+        "state": "red",
+        "bbox": [
+          282,
+          431,
+          331,
+          451
+        ]
+      },
+      "lanes": [
+        {
+          "id": "west-1",
+          "index": 1,
+          "bbox": [
+            1,
+            386,
+            308,
+            422
+          ],
+          "vehicles": [
+            {
+              "id": "west-1-v1",
+              "type": "bus",
+              "heading": "east",
+              "bbox": [
+                226,
+                390,
+                282,
+                415
+              ],
+              "color": "#e7b356"
+            }
+          ],
+          "obstruction": {
+            "id": "west-1-barrier",
+            "bbox": [
+              296,
+              388,
+              306,
+              420
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

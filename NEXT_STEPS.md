@@ -3,3 +3,5 @@
 2. Test FastAPI dataset creation, task validation, offline evaluation, report downloads and database restoration.
 3. Generate the submission samples with python -m scripts.sample --db /tmp/junction-submission --output samples --live. Check matched task IDs, errors and category findings.
 4. Verify the UI and Docker Compose startup, update status and evidence, and record the walkthrough using docs/demo-script.md.
+
+The sample campaign above is complete. Reuse samples/ for integration testing. Validate UI, database restoration and Docker against these recorded results.

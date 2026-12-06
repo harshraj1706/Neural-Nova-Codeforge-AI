@@ -1,0 +1,189 @@
+{
+  "version": "traffic-1.0",
+  "id": "scene-1732",
+  "seed": 1732,
+  "layout": "three-way",
+  "size": [
+    768,
+    768
+  ],
+  "lanes_per_approach": 1,
+  "approaches": {
+    "north": {
+      "signal": {
+        "id": "north-signal",
+        "state": "red",
+        "bbox": [
+          316,
+          282,
+          336,
+          331
+        ]
+      },
+      "lanes": [
+        {
+          "id": "north-1",
+          "index": 1,
+          "bbox": [
+            345,
+            1,
+            381,
+            308
+          ],
+          "vehicles": [
+            {
+              "id": "north-1-v1",
+              "type": "truck",
+              "heading": "south",
+              "bbox": [
+                350,
+                254,
+                376,
+                303
+              ],
+              "color": "#c8bfae"
+            },
+            {
+              "id": "north-1-v2",
+              "type": "car",
+              "heading": "south",
+              "bbox": [
+                350,
+                202,
+                371,
+                240
+              ],
+              "color": "#dc6659"
+            },
+            {
+              "id": "north-1-v3",
+              "type": "car",
+              "heading": "south",
+              "bbox": [
+                351,
+                153,
+                372,
+                191
+              ],
+              "color": "#72acae"
+            }
+          ],
+          "obstruction": null
+        }
+      ]
+    },
+    "east": {
+      "signal": {
+        "id": "east-signal",
+        "state": "amber",
+        "bbox": [
+          436,
+          316,
+          485,
+          336
+        ]
+      },
+      "lanes": [
+        {
+          "id": "east-1",
+          "index": 1,
+          "bbox": [
+            459,
+            345,
+            766,
+            381
+          ],
+          "vehicles": [],
+          "obstruction": null
+        }
+      ]
+    },
+    "west": {
+      "signal": {
+        "id": "west-signal",
+        "state": "amber",
+        "bbox": [
+          282,
+          431,
+          331,
+          451
+        ]
+      },
+      "lanes": [
+        {
+          "id": "west-1",
+          "index": 1,
+          "bbox": [
+            1,
+            386,
+            308,
+            422
+          ],
+          "vehicles": [
+            {
+              "id": "west-1-v1",
+              "type": "motorcycle",
+              "heading": "east",
+              "bbox": [
+                280,
+                399,
+                306,
+                410
+              ],
+              "color": "#d3895a"
+            },
+            {
+              "id": "west-1-v2",
+              "type": "car",
+              "heading": "east",
+              "bbox": [
+                233,
+                394,
+                271,
+                415
+              ],
+              "color": "#bac3cc"
+            },
+            {
+              "id": "west-1-v3",
+              "type": "truck",
+              "heading": "east",
+              "bbox": [
+                169,
+                390,
+                218,
+                416
+              ],
+              "color": "#c8bfae"
+            },
+            {
+              "id": "west-1-v4",
+              "type": "car",
+              "heading": "east",
+              "bbox": [
+                122,
+                392,
+                160,
+                413
+              ],
+              "color": "#899ed7"
+            },
+            {
+              "id": "west-1-v5",
+              "type": "car",
+              "heading": "east",
+              "bbox": [
+                72,
+                392,
+                110,
+                413
+              ],
+              "color": "#dc6659"
+            }
+          ],
+          "obstruction": null
+        }
+      ]
+    }
+  }
+}

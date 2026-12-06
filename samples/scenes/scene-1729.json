@@ -1,0 +1,189 @@
+{
+  "version": "traffic-1.0",
+  "id": "scene-1729",
+  "seed": 1729,
+  "layout": "three-way",
+  "size": [
+    768,
+    768
+  ],
+  "lanes_per_approach": 1,
+  "approaches": {
+    "north": {
+      "signal": {
+        "id": "north-signal",
+        "state": "green",
+        "bbox": [
+          316,
+          282,
+          336,
+          331
+        ]
+      },
+      "lanes": [
+        {
+          "id": "north-1",
+          "index": 1,
+          "bbox": [
+            345,
+            1,
+            381,
+            308
+          ],
+          "vehicles": [
+            {
+              "id": "north-1-v1",
+              "type": "car",
+              "heading": "south",
+              "bbox": [
+                352,
+                267,
+                373,
+                305
+              ],
+              "color": "#72acae"
+            },
+            {
+              "id": "north-1-v2",
+              "type": "motorcycle",
+              "heading": "south",
+              "bbox": [
+                359,
+                231,
+                370,
+                257
+              ],
+              "color": "#d3895a"
+            },
+            {
+              "id": "north-1-v3",
+              "type": "truck",
+              "heading": "south",
+              "bbox": [
+                350,
+                174,
+                376,
+                223
+              ],
+              "color": "#c8bfae"
+            },
+            {
+              "id": "north-1-v4",
+              "type": "truck",
+              "heading": "south",
+              "bbox": [
+                351,
+                112,
+                377,
+                161
+              ],
+              "color": "#c8bfae"
+            }
+          ],
+          "obstruction": null
+        }
+      ]
+    },
+    "east": {
+      "signal": {
+        "id": "east-signal",
+        "state": "red",
+        "bbox": [
+          436,
+          316,
+          485,
+          336
+        ]
+      },
+      "lanes": [
+        {
+          "id": "east-1",
+          "index": 1,
+          "bbox": [
+            459,
+            345,
+            766,
+            381
+          ],
+          "vehicles": [
+            {
+              "id": "east-1-v1",
+              "type": "car",
+              "heading": "west",
+              "bbox": [
+                464,
+                354,
+                502,
+                375
+              ],
+              "color": "#dc6659"
+            },
+            {
+              "id": "east-1-v2",
+              "type": "emergency vehicle",
+              "heading": "west",
+              "bbox": [
+                516,
+                353,
+                559,
+                376
+              ],
+              "color": "#e8e9df"
+            },
+            {
+              "id": "east-1-v3",
+              "type": "motorcycle",
+              "heading": "west",
+              "bbox": [
+                572,
+                355,
+                598,
+                366
+              ],
+              "color": "#d3895a"
+            },
+            {
+              "id": "east-1-v4",
+              "type": "motorcycle",
+              "heading": "west",
+              "bbox": [
+                613,
+                359,
+                639,
+                370
+              ],
+              "color": "#d3895a"
+            }
+          ],
+          "obstruction": null
+        }
+      ]
+    },
+    "south": {
+      "signal": {
+        "id": "south-signal",
+        "state": "green",
+        "bbox": [
+          431,
+          436,
+          451,
+          485
+        ]
+      },
+      "lanes": [
+        {
+          "id": "south-1",
+          "index": 1,
+          "bbox": [
+            386,
+            459,
+            422,
+            766
+          ],
+          "vehicles": [],
+          "obstruction": null
+        }
+      ]
+    }
+  }
+}
